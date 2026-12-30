@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Donate Food - FoodShare</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>FoodShare</h1>
+    <p>Donate surplus food and help someone.</p>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/add-food">Donate Food</a>
+    </nav>
+</header>
+
+<main class="form-container">
+
+    <h2>Register Food Donation</h2>
+
+    <p>Enter the details of the surplus food.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <label>Food Name</label>
+
+        <input type="text"
+               name="food_name"
+               placeholder="Example: Rice, Idli, Chapati"
+               required>
+
+        <label>Food Quantity</label>
+
+        <input type="text"
+               name="quantity"
+               placeholder="Example: 20 meals or 5 kg"
+               required>
+
+        <label>Food Category</label>
+
+        <select name="food_type" required>
+            <option value="">Select Category</option>
+            <option value="Cooked Food">Cooked Food</option>
+            <option value="Vegetables">Vegetables</option>
+            <option value="Fruits">Fruits</option>
+            <option value="Bakery Items">Bakery Items</option>
+            <option value="Packaged Food">Packaged Food</option>
+            <option value="Other">Other</option>
+        </select>
+
+        <label>Donor Name</label>
+
+        <input type="text"
+               name="donor_name"
+               placeholder="Enter donor name"
+               required>
+
+        <label>Contact Number</label>
+
+        <input type="tel"
+               name="contact"
+               placeholder="Enter 10-digit mobile number"
+               pattern="[0-9]{10}"
+               maxlength="10"
+               required>
+
+        <label>Food Pickup Location</label>
+
+        <textarea name="location"
+                  placeholder="Enter complete pickup address"
+                  required></textarea>
+
+        <label>Food Expiry / Safe Use Deadline</label>
+
+        <input type="datetime-local"
+               name="expiry"
+               required>
+
+        <label>Additional Information</label>
+
+        <textarea name="notes"
+                  placeholder="Storage instructions or other details"></textarea>
+
+        <button type="submit">
+            Submit Food Donation
+        </button>
+
+    </form>
+
+    <a href="/" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+</main>
+
+</body>
+</html>

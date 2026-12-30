@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Waste Management System</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>FoodShare</h1>
+    <p>Share Food. Save Lives. Reduce Waste.</p>
+
+    <nav>
+        <a href="/">Dashboard</a>
+        <a href="/add-food">Donate Food</a>
+    </nav>
+</header>
+
+<main class="container">
+
+    <section class="welcome">
+        <h2>Food Donation Dashboard</h2>
+        <p>Connect surplus food with people who need it.</p>
+    </section>
+
+    <section class="stats">
+
+        <div class="stat-card">
+            <h3>{{ available }}</h3>
+            <p>Available Donations</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ claimed }}</h3>
+            <p>Claimed Donations</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>{{ completed }}</h3>
+            <p>Completed Donations</p>
+        </div>
+
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <div class="section-heading">
+        <h2>Food Donations</h2>
+        <a href="/add-food" class="add-button">
+            + Donate Food
+        </a>
+    </div>
+
+    <section class="donation-list">
+
+        {% for food in donations %}
+
+        <div class="donation-card">
+
+            <h3>{{ food.food_name }}</h3>
+
+            <p><strong>Quantity:</strong> {{ food.quantity }}</p>
+            <p><strong>Category:</strong> {{ food.food_type }}</p>
+            <p><strong>Donor:</strong> {{ food.donor_name }}</p>
+            <p><strong>Contact:</strong> {{ food.contact }}</p>
+            <p><strong>Location:</strong> {{ food.location }}</p>
+            <p><strong>Expiry:</strong> {{ food.expiry }}</p>
+            <p><strong>Notes:</strong> {{ food.notes or 'No additional notes' }}</p>
+
+            <p>
+                <strong>Status:</strong>
+                <span class="status">
+                    {{ food.status }}
+                </span>
+            </p>
+
+            {% if food.status == 'Available' and food.expiry > now_string %}
+
+            <form action="{{ url_for('claim', donation_id=food.id) }}"
+                  method="POST">
+
+                <input type="text"
+                       name="organization"
+                       placeholder="NGO / Organization name"
+                       required>
+
+                <input type="tel"
+                       name="org_contact"
+                       placeholder="10-digit contact number"
+                       pattern="[0-9]{10}"
+                       maxlength="10"
+                       required>
+
+                <button type="submit">
+                    Claim Food
+                </button>
+
+            </form>
+
+            {% elif food.status == 'Claimed' %}
+
+            <p><strong>Claimed by:</strong> {{ food.claimed_by }}</p>
+            <p><strong>Organization contact:</strong> {{ food.claimed_contact }}</p>
+
+            <form action="{{ url_for('complete', donation_id=food.id) }}"
+                  method="POST">
+
+                <button type="submit" class="complete-button">
+                    Mark as Completed
+                </button>
+
+            </form>
+
+            {% elif food.status == 'Completed' %}
+
+            <p class="completed-text">
+                Food donation successfully completed!
+            </p>
+
+            {% else %}
+
+            <p class="expired-text">
+                This donation has expired.
+            </p>
+
+            {% endif %}
+
+            <form action="{{ url_for('delete', donation_id=food.id) }}"
+                  method="POST"
+                  onsubmit="return confirm('Delete this donation?')">
+
+                <button type="submit" class="delete-button">
+                    Delete Donation
+                </button>
+
+            </form>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            <h3>No food donations available</h3>
+            <p>Be the first person to donate surplus food!</p>
+        </div>
+
+        {% endfor %}
+
+    </section>
+
+</main>
+
+<footer>
+    <p>FoodShare | Together Towards Zero Food Waste</p>
+</footer>
+
+</body>
+</html>
